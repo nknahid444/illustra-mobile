@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1b1b27">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Illustra – Vector Editor Prototype</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#12121a;color:#e8e8f0;font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;overflow:hidden;overscroll-behavior:none}
+#app{display:flex;flex-direction:column;height:100vh}
+@supports(height:100dvh){#app{height:100dvh}}
+header{display:flex;align-items:center;gap:4px;padding:6px 8px;background:#1b1b27;border-bottom:1px solid #2a2a3a}
+.logo{font-weight:800;letter-spacing:.3px;font-size:17px;margin-right:auto;background:linear-gradient(90deg,#9a8cff,#38e1d3);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ib{width:34px;height:38px;border-radius:10px;border:0;background:#262637;color:#e8e8f0;font-size:17px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ib:active{background:#34344c}.ib.on{background:#6c5ce7}.ib:disabled{opacity:.35}
+main{position:relative;flex:1;min-height:0;background:#0d0d13}
+#cv{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+#hint{display:none;position:absolute;left:8px;right:8px;top:8px;padding:6px 10px;border-radius:10px;background:rgba(27,27,39,.85);color:#b9b9d0;font-size:12px;pointer-events:none;text-align:center}
+#bars{background:#1b1b27;border-top:1px solid #2a2a3a}
+.floatbar{display:none;gap:4px;padding:4px 6px;flex-wrap:wrap;justify-content:center}
+.floatbar.show{display:flex}
+.btn{border:0;border-radius:10px;padding:8px 11px;background:#2c2c42;color:#e8e8f0;font:inherit;cursor:pointer}
+.btn:active{background:#3b3b58}.btn.pri{background:#6c5ce7}.btn.red{background:#7a2b3a}.btn.on{background:#6c5ce7}.btn.sm{padding:5px 8px;font-size:12px}
+.keyswatch{width:22px!important;height:22px!important}
+#props{background:#1b1b27;border-top:1px solid #2a2a3a;max-height:26vh;overflow:auto}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:3px 10px;position:sticky;top:0;background:#1b1b27;z-index:2;color:#a9a9c4;font-size:12px}
+.pb{padding:2px 10px 10px;display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.pb .full{grid-column:1/-1}
+.row{display:flex;align-items:center;gap:8px;min-width:0}
+.row label{font-size:12px;color:#a9a9c4;white-space:nowrap}
+.row input[type=range]{flex:1;min-width:0;accent-color:#7c6cff}
+.row input[type=color]{width:34px;height:30px;border:0;padding:0;background:none;border-radius:6px;flex:none}
+.row input[type=text],.row input[type=number],.row select,.row textarea{flex:1;min-width:0;background:#262637;color:#fff;border:1px solid #34344c;border-radius:8px;padding:7px;font:inherit}
+.row input.hex{max-width:86px;font-family:ui-monospace,Menlo,monospace;font-size:12px;text-transform:uppercase}
+.row input[type=checkbox]{width:18px;height:18px;accent-color:#7c6cff}
+.row .v{width:34px;text-align:right;font-size:12px;color:#8e8eac}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.num{display:flex;align-items:center;gap:6px}
+.num label{width:18px;color:#a9a9c4;font-size:12px}
+.num input{width:100%;min-width:0;background:#262637;color:#fff;border:1px solid #34344c;border-radius:8px;padding:7px;font:inherit}
+.sec{grid-column:1/-1;color:#8e8eac;font-size:11px;text-transform:uppercase;letter-spacing:.6px;margin-top:4px}
+nav{display:flex;gap:4px;padding:4px 6px;background:#1b1b27;border-top:1px solid #2a2a3a;overflow-x:auto;scrollbar-width:none;padding-bottom:max(6px,env(safe-area-inset-bottom))}
+nav::-webkit-scrollbar{display:none}
+.tb{position:relative;flex:0 0 auto;min-width:54px;height:44px;border-radius:12px;border:0;background:#222233;color:#c9c9de;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;cursor:pointer;padding:0 4px}
+.tb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tb.on{background:#6c5ce7;color:#fff}
+.tb.grp::after{content:"";position:absolute;right:4px;bottom:4px;border:4px solid transparent;border-right-color:currentColor;border-bottom-color:currentColor;opacity:.7}
+#flyout{position:fixed;display:none;gap:4px;background:#1b1b27;border:1px solid #34344c;border-radius:14px;padding:6px;box-shadow:0 8px 24px #000a;z-index:30;flex-wrap:wrap;max-width:94vw}
+#flyout.show{display:flex}
+#toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#34344c;color:#fff;padding:8px 14px;border-radius:12px;font-size:13px;z-index:80;display:none;max-width:90vw;text-align:center;box-shadow:0 6px 20px #000a}
+#modal{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:50}
+#modal.show{display:flex}
+.sheet{background:#1b1b27;border-radius:18px 18px 0 0;width:100%;max-width:560px;max-height:85vh;overflow:auto;padding:14px;border:1px solid #2a2a3a}
+.sheet h3{margin:0 0 10px;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.layer{display:flex;align-items:center;gap:6px;padding:6px;border-radius:10px;background:#222233;margin-bottom:6px}
+.layer.sel{outline:2px solid #7c6cff}
+.layer .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;padding:6px 4px}
+.layer .sw{width:20px;height:20px;border-radius:5px;border:1px solid #fff4}
+.tag{font-size:10px;background:#34344c;border-radius:6px;padding:1px 5px;color:#b9b9d0}
+.mini{width:34px;height:34px;border-radius:8px;border:0;background:#2c2c42;color:#fff;font-size:14px}
+.mini.off{opacity:.4}
+textarea.code{width:100%;height:150px;background:#12121a;color:#9fe;border:1px solid #34344c;border-radius:10px;padding:8px;font:11px/1.4 ui-monospace,Menlo,monospace}
+.prev{background:repeating-conic-gradient(#2a2a3a 0 25%,#222233 0 50%) 0 0/16px 16px;border-radius:10px;padding:8px;text-align:center;margin-bottom:10px}
+.prev img{max-width:100%;max-height:40vh}
+.muted{color:#8e8eac;font-size:12px}
+.filebtn{position:relative;overflow:hidden;display:inline-block;cursor:pointer}
+.filebtn input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}
+.layer{flex-wrap:wrap}.layer .btns{display:flex;gap:4px;margin-left:auto}.layer.grp{background:#2a2a40}.layer.in{margin-left:14px}.layer.drop{outline:2px dashed #38e1d3}.dh{touch-action:none;cursor:grab}
+.gbar{height:14px;border-radius:7px;border:1px solid #34344c}
+.layer .mini{width:30px}
+.keyswatch{width:26px;height:26px;border-radius:6px;border:1px solid #fff5;flex:none}
+.mvb{background:#222233;border-radius:12px;padding:8px;margin-top:6px}.mvt{font-size:13px;color:#c9c9e0;margin-bottom:6px}.mvr{display:flex;align-items:center;gap:8px;margin-bottom:6px}.mvr input[type=range]{flex:1}.mvr .btn,.mvr button{min-width:44px;height:40px}.mva{justify-content:center}
+#fmodal{position:fixed;inset:0;background:#000b;z-index:90;display:flex;align-items:flex-end;justify-content:center}
+.fm-sheet{width:100%;max-width:560px;height:88vh;background:#12121c;border-radius:22px 22px 0 0;padding:12px;display:flex;flex-direction:column;gap:8px}
+.fm-prev{min-height:54px;display:flex;align-items:center;justify-content:center;font-size:30px;color:#fff;background:#1b1b27;border-radius:14px;overflow:hidden;padding:6px}
+.fm-tabs{display:flex;gap:4px;background:#1b1b27;border-radius:14px;padding:4px}.fm-tab{flex:1;border:0;border-radius:10px;background:transparent;color:#a9a9c4;padding:10px 2px;font-size:13px}.fm-tab.on{background:#2f6bff;color:#fff}
+.fm-bar{display:flex;gap:8px;align-items:center}.fm-add{white-space:nowrap}.fm-q{flex:1;min-width:0;background:#1b1b27;color:#fff;border:1px solid #34344c;border-radius:12px;padding:11px}
+.fm-list{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px}.fm-it{display:flex;align-items:center;gap:6px;background:#1b1b27;border:1px solid #2a2a40;border-radius:12px;padding:8px 10px;min-height:48px}.fm-it.on{border-color:#2f6bff;background:#17234a}
+.fm-n{flex:1;text-align:center;color:#fff;font-size:20px}.fm-n i{font-size:11px;color:#7c8;font-style:normal}.fm-s{border:0;background:transparent;color:#f5c542;font-size:22px;width:40px;height:40px}
+.fm-foot{display:flex;gap:8px}.fm-foot .btn{flex:1;height:48px;font-size:16px}.fm-foot .pri{background:#2f6bff}
+.alg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:260px;margin:8px auto 0}.alb{height:46px;border-radius:12px;border:1px solid #f0a070;background:transparent;color:#fff}.alb:active{background:#34344c}
+.alx{background:#222233;border-radius:12px;padding:6px;margin-top:6px}.alt{width:100%;height:42px;text-align:left}
+.xfm{display:flex;gap:6px;margin:8px 0}.xf{flex:1;height:44px;border-radius:12px;border:1px solid #34344c;background:#222233;color:#fff;font-weight:600}.xf.on{background:#2f6bff;border-color:#2f6bff}.xbig{width:100%;height:48px;margin-top:8px}
+/* Phase01: ছোট ল্যান্ডস্কেপ স্ক্রিনে ক্যানভাসের জায়গা বাড়াতে শুধু প্যানেল/প্যাডিং ছোট। বাটনের টাচ-সাইজ (৪৪px+) অক্ষুণ্ণ; পোর্ট্রেটে কোনো পরিবর্তন নেই */
+@media (orientation:landscape) and (max-height:520px){
+header{padding-top:2px;padding-bottom:2px}
+#props{max-height:15vh}.ph{padding-top:1px;padding-bottom:1px}
+nav{padding-top:2px;padding-bottom:max(2px,env(safe-area-inset-bottom))}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo">Illustra</div>
+    <button class="ib" id="b-undo" aria-label="Undo">↶</button>
+    <button class="ib" id="b-redo" aria-label="Redo">↷</button>
+    <button class="ib" id="b-snap" aria-label="Grid snap">▦</button>
+    <button class="ib" id="b-lock" aria-label="Artboard lock">🔒</button>
+    <button class="ib" id="b-layers" aria-label="Layers">☰</button>
+    <button class="ib" id="b-file" aria-label="Export">⤓</button>
+    <button class="ib" id="b-export" aria-label="Export" style="display:none">⤓</button>
+  </header>
+  <main>
+    <svg id="cv" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <clipPath id="abclip"><rect id="abclipr"/></clipPath>
+        <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="#000" stroke-opacity=".14" stroke-width="1"/></pattern>
+      </defs>
+      <defs id="gdefs"></defs>
+      <g id="world">
+        <rect id="shadow" fill="#000" opacity=".35" pointer-events="none"/>
+        <rect id="board" fill="#fff"/>
+        <g id="shapes" clip-path="url(#abclip)"></g>
+        <rect id="gridr" fill="url(#grid)" pointer-events="none" style="display:none"/>
+        <g id="over"></g>
+      </g>
+    </svg>
+    <div id="hint"></div>
+  </main>
+  <div id="bars">
+    <div class="floatbar" id="selbar">
+      <button class="btn sm" id="sb-multi">☐ Multi</button>
+      <button class="btn sm" id="sb-all">Select all</button>
+      <button class="btn sm" id="sb-group">Group</button>
+      <button class="btn sm" id="sb-ungroup">Ungroup</button>
+      <button class="btn sm pri" id="sb-edit">✎ Edit Path</button>
+    </div>
+    <div class="floatbar" id="penbar">
+      <button class="btn sm" id="pen-undo">↶ Point</button>
+      <button class="btn sm" id="pen-mode">Handle: Smooth</button>
+      <button class="btn sm" id="pen-corner">◇ Corner</button>
+      <button class="btn pri" id="pen-done">✓ Shape তৈরি করুন</button>
+      <button class="btn" id="pen-close">◯ Close shape</button>
+      <button class="btn red" id="pen-cancel">✕</button>
+    </div>
+    <div class="floatbar" id="nodebar">
+      <button class="btn" id="n-smooth">Smooth</button>
+      <button class="btn" id="n-sharp">Sharp</button>
+      <button class="btn red" id="n-del">Delete node</button>
+      <button class="btn pri" id="n-done">✓ Done</button>
+    </div>
+    <div class="floatbar" id="cropbar">
+      <button class="btn pri" id="crop-apply">✓ Crop</button>
+      <button class="btn" id="crop-reset">↺ Crop সরান</button>
+      <button class="btn red" id="crop-cancel">✕</button>
+    </div>
+    <div class="floatbar" id="symbar">
+      <button class="btn pri" id="sym-update">✓ Symbol আপডেট</button>
+      <button class="btn red" id="sym-cancel">✕ বাতিল</button>
+    </div>
+    <div class="floatbar" id="sbbar">
+      <button class="btn on" id="sbd-merge">Merge</button>
+      <button class="btn" id="sbd-erase">Erase</button>
+      <button class="btn pri" id="sbd-apply">✓ Apply</button>
+      <button class="btn red" id="sbd-cancel">✕</button>
+    </div>
+  </div>
+  <section id="props"></section>
+  <nav id="tools"></nav>
+</div>
+<div id="flyout"></div>
+<div id="toast"></div>
+<div id="modal"><div class="sheet" id="sheet"></div></div>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&family=Playfair+Display:wght@400;700&family=Pacifico&family=Bebas+Neue&family=Lobster&family=Roboto+Mono&family=Hind+Siliguri:wght@400;700&family=Noto+Sans+Bengali:wght@400;700&family=Baloo+Da+2:wght@400;700&family=Tiro+Bangla&display=swap">
+<script src="app.js"></script>
+<script>if("serviceWorker"in navigator&&location.protocol.startsWith("http")&&!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
+</body>
+</html>
